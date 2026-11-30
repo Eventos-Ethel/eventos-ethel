@@ -16,18 +16,7 @@ class FirestoreManager(private val context: Context) {
     //  USUARIOS
     // ============================================================
 
-    fun syncUsuario(usuario: Usuario) {
-        val data = hashMapOf(
-            "nombreCompleto" to usuario.NombreCompleto,
-            "nombreUsuario" to usuario.NombreUsuario,
-            "contraseña" to usuario.Contraseña,
-            "esAdmin" to usuario.esAdmin
-        )
 
-        dbFirestore.collection("usuarios")
-            .document(usuario.NombreUsuario)
-            .set(data, SetOptions.merge())
-    }
 
     // ============================================================
     //  PROVEEDORES
