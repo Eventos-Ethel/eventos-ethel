@@ -5,27 +5,42 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="20dp"
     android:background="@android:color/white"
     tools:context=".Calendario">
 
-    <!-- Calendar View -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Calendario de eventos"
+        android:textStyle="bold"
+        android:textSize="24sp"
+        android:textColor="@color/black"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Consulta y filtra los eventos registrados"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        android:layout_marginBottom="16dp" />
+
     <com.prolificinteractive.materialcalendarview.MaterialCalendarView
         android:id="@+id/calendarView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/rounded_card"
         android:elevation="4dp" />
 
-    <!-- Botones de Filtro -->
     <Button
         android:id="@+id/btnIrAFiltradoCliente"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Filtrar por Cliente"
+        android:layout_height="52dp"
+        android:text="Filtrar por cliente"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:fontFamily="@font/playfair_display_bold"
         android:backgroundTint="@color/btnRegistrarRP2"
         android:layout_marginBottom="12dp" />
@@ -33,25 +48,26 @@
     <Button
         android:id="@+id/btnIrAFiltradoFecha"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Filtrar por Fechas"
+        android:layout_height="52dp"
+        android:text="Filtrar por fechas"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:fontFamily="@font/playfair_display_bold"
         android:backgroundTint="@color/btnRegistrarRP2"
         android:layout_marginBottom="24dp" />
 
-    <!-- Botón Regresar -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <Button
         android:id="@+id/btnRegresarPP"
-        android:layout_width="133dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
         android:text="Regresar"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/peruvian_wine"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp" />
+        android:backgroundTint="@color/peruvian_wine" />
 </LinearLayout>

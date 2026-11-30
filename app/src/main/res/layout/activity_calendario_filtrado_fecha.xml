@@ -3,42 +3,62 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="20dp"
     android:background="@android:color/white">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Filtrar por fechas"
+        android:textStyle="bold"
+        android:textSize="24sp"
+        android:textColor="@color/black"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona un rango para consultar eventos"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        android:layout_marginBottom="16dp" />
 
     <EditText
         android:id="@+id/editTextFechaInicio"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Fecha Inicio"
+        android:layout_height="52dp"
+        android:hint="Fecha inicio"
         android:focusable="false"
         android:clickable="true"
         android:background="@drawable/rounded_edittext"
-        android:padding="12dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:textColor="@color/dark_gray"
         android:textSize="14sp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="12dp" />
 
     <EditText
         android:id="@+id/editTextFechaFin"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Fecha Fin"
+        android:layout_height="52dp"
+        android:hint="Fecha fin"
         android:focusable="false"
         android:clickable="true"
         android:background="@drawable/rounded_edittext"
-        android:padding="12dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:textColor="@color/dark_gray"
         android:textSize="14sp"
         android:layout_marginBottom="16dp" />
 
     <Button
         android:id="@+id/btnFiltrar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Filtrar"
-        android:layout_gravity="center_horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Aplicar filtro"
         android:textColor="@color/white"
+        android:textSize="15sp"
+        android:fontFamily="@font/playfair_display_bold"
         android:backgroundTint="@color/btnRegistrarRP2"
         android:layout_marginBottom="16dp" />
 
@@ -46,15 +66,18 @@
         android:id="@+id/recyclerViewEventosFecha"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp" />
 
     <Button
         android:id="@+id/btnRegresarEF2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
         android:text="Regresar"
-        android:layout_gravity="center_horizontal"
         android:textColor="@color/white"
+        android:textSize="15sp"
+        android:fontFamily="@font/playfair_display_bold"
         android:backgroundTint="@color/peruvian_wine"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="12dp" />
 </LinearLayout>

@@ -15,7 +15,9 @@ import java.util.*
 class Calendario : AppCompatActivity() {
 
     private lateinit var calendarView: MaterialCalendarView
-    private lateinit var db: SqliteHelper
+    private var eventosNube = emptyList<Evento>()
+    private var cargado = false
+    private var solicitud = 0
 
     private val formatoFecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
     private val fechasConEventos = mutableSetOf<CalendarDay>()
@@ -29,12 +31,16 @@ class Calendario : AppCompatActivity() {
         val btnFiltradoCliente = findViewById<Button>(R.id.btnIrAFiltradoCliente)
         val btnFiltradoFecha = findViewById<Button>(R.id.btnIrAFiltradoFecha)
 
-        db = SqliteHelper(this)
 
         // Mostrar detalles al hacer clic en una fecha
         calendarView.setOnDateChangedListener { _, date, _ ->
-            val fechaSeleccionada = String.format("%02d/%02d/%d", date.day, date.month, date.year)
-            val eventosDelDia = db.obtenerEventos().filter { it.fecha == fechaSeleccionada }
+            val fechaSeleccionada = String.format(Locale.ROOT, "%02d/%02d/%d", date.day, date.month, date.year)
+            if (!cargado) {
+                Toast.makeText(this, "Calendario aun no disponible", Toast.LENGTH_SHORT).show()
+                return@setOnDateChangedListener
+            }
+            val dia = java.time.LocalDate.of(date.year, date.month, date.day)
+            val eventosDelDia = eventosNube.filter { CalendarioNube.fecha(it.fecha) == dia }
 
             if (eventosDelDia.isNotEmpty()) {
                 val detalles = eventosDelDia.joinToString("\n\n") { evento ->
@@ -65,23 +71,38 @@ class Calendario : AppCompatActivity() {
         }
 
         btnRegresar.setOnClickListener {
-            startActivity(Intent(this, PantallaPrincipal::class.java))
+            finish()
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val actual = ++solicitud
+        cargado = false
+        eventosNube = emptyList()
         marcarFechasConEventos()
+        CalendarioNube.cargar(this, false, { eventos ->
+            if (actual == solicitud) {
+                eventosNube = eventos
+                cargado = true
+                marcarFechasConEventos()
+            }
+        }, {
+            if (actual == solicitud) Toast.makeText(this, "No se pudo consultar el calendario en la nube", Toast.LENGTH_LONG).show()
+        })
     }
 
     private fun marcarFechasConEventos() {
         fechasConEventos.clear()
-        for (evento in db.obtenerEventos()) {
+        for (evento in eventosNube) {
             try {
-                val fecha = formatoFecha.parse(evento.fecha)
-                val calendar = Calendar.getInstance().apply { time = fecha!! }
+                val fecha = CalendarioNube.fecha(evento.fecha) ?: continue
                 fechasConEventos.add(
                     CalendarDay.from(
-                        calendar.get(Calendar.YEAR),
-                        calendar.get(Calendar.MONTH) + 1,
-                        calendar.get(Calendar.DAY_OF_MONTH)
+                        fecha.year,
+                        fecha.monthValue,
+                        fecha.dayOfMonth
                     )
                 )
             } catch (e: Exception) {

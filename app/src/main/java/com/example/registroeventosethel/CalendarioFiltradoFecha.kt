@@ -19,7 +19,7 @@ class CalendarioFiltradoFecha : AppCompatActivity() {
     private lateinit var btnRegresar: Button
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: EventosAdapter
-    private lateinit var db: SqliteHelper
+    private var solicitud = 0
 
     private val formatoFecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
@@ -33,7 +33,6 @@ class CalendarioFiltradoFecha : AppCompatActivity() {
         btnRegresar = findViewById(R.id.btnRegresarEF2)
         recyclerView = findViewById(R.id.recyclerViewEventosFecha)
 
-        db = SqliteHelper(this)
 
         adapter = EventosAdapter(emptyList())
         recyclerView.layoutManager = LinearLayoutManager(this)
@@ -47,7 +46,7 @@ class CalendarioFiltradoFecha : AppCompatActivity() {
         }
 
         btnRegresar.setOnClickListener {
-            startActivity(Intent(this, Calendario::class.java))
+            finish()
         }
     }
 
@@ -60,25 +59,25 @@ class CalendarioFiltradoFecha : AppCompatActivity() {
     }
 
     private fun aplicarFiltroPorFechas() {
-        val fechaInicioStr = editTextFechaInicio.text.toString()
-        val fechaFinStr = editTextFechaFin.text.toString()
-
-        try {
-            val fechaInicio = formatoFecha.parse(fechaInicioStr)?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate()
-            val fechaFin = formatoFecha.parse(fechaFinStr)?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate()
-
-            val eventos = db.obtenerEventosFiltrados(
-                fechaInicio = fechaInicio,
-                fechaFin = fechaFin
-            )
-
-            adapter.actualizarLista(eventos)
-
-            if (eventos.isEmpty()) {
-                Toast.makeText(this, "No se encontraron eventos en el rango de fechas", Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error en las fechas: ${e.message}", Toast.LENGTH_SHORT).show()
+        val actual = ++solicitud
+        adapter.actualizarLista(emptyList())
+        val inicio = CalendarioNube.fecha(editTextFechaInicio.text.toString())
+        val fin = CalendarioNube.fecha(editTextFechaFin.text.toString())
+        if (inicio == null || fin == null || inicio.isAfter(fin)) {
+            Toast.makeText(this, "Selecciona un rango de fechas valido", Toast.LENGTH_SHORT).show()
+            return
         }
+        CalendarioNube.cargar(this, false, { lista ->
+            if (actual == solicitud) {
+                val eventos = lista.filter { evento ->
+                    val fecha = CalendarioNube.fecha(evento.fecha)
+                    fecha != null && !fecha.isBefore(inicio) && !fecha.isAfter(fin)
+                }
+                adapter.actualizarLista(eventos)
+                if (eventos.isEmpty()) Toast.makeText(this, "No hay eventos en el rango", Toast.LENGTH_SHORT).show()
+            }
+        }, {
+            if (actual == solicitud) Toast.makeText(this, "No se pudo consultar la nube", Toast.LENGTH_LONG).show()
+        })
     }
 }

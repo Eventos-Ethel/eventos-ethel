@@ -15,7 +15,7 @@ class CalendarioFiltradoClienteAdmin : AppCompatActivity() {
     private lateinit var recyclerViewEventos: RecyclerView
     private lateinit var btnRegresar: Button
 
-    private lateinit var db: SqliteHelper
+    private var solicitud = 0
     private lateinit var eventosAdapter: EventosAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +26,6 @@ class CalendarioFiltradoClienteAdmin : AppCompatActivity() {
         recyclerViewEventos = findViewById(R.id.recyclerViewEventosFiltrados)
         btnRegresar = findViewById(R.id.btnRegresarEF1)
 
-        db = SqliteHelper(this)
         eventosAdapter = EventosAdapter(emptyList())
         recyclerViewEventos.layoutManager = LinearLayoutManager(this)
         recyclerViewEventos.adapter = eventosAdapter
@@ -39,21 +38,25 @@ class CalendarioFiltradoClienteAdmin : AppCompatActivity() {
         }
 
         btnRegresar.setOnClickListener {
-            startActivity(Intent(this, CalendarioAdmin::class.java))
+            finish()
         }
     }
 
     private fun buscarEventosPorCliente(nombre: String) {
-        if (nombre.isNotEmpty()) {
-            val eventos = db.obtenerEventosFiltrados(nombreCliente = nombre)
-            if (eventos.isNotEmpty()) {
-                eventosAdapter.actualizarLista(eventos)
-            } else {
-                Toast.makeText(this, "No se encontraron eventos", Toast.LENGTH_SHORT).show()
-                eventosAdapter.actualizarLista(emptyList())
-            }
-        } else {
+        val actual = ++solicitud
+        eventosAdapter.actualizarLista(emptyList())
+        if (nombre.isBlank()) {
             Toast.makeText(this, "Ingrese un nombre", Toast.LENGTH_SHORT).show()
+            return
         }
+        CalendarioNube.cargar(this, true, { lista ->
+            if (actual == solicitud) {
+                val eventos = lista.filter { it.nombreCliente.contains(nombre, ignoreCase = true) }
+                eventosAdapter.actualizarLista(eventos)
+                if (eventos.isEmpty()) Toast.makeText(this, "No se encontraron eventos", Toast.LENGTH_SHORT).show()
+            }
+        }, {
+            if (actual == solicitud) Toast.makeText(this, "No se pudo consultar la nube", Toast.LENGTH_LONG).show()
+        })
     }
 }
