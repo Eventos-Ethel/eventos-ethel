@@ -1,73 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/layoutCalendario"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:background="@android:color/white"
-    tools:context=".Calendario">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Calendario de eventos"
-        android:textStyle="bold"
-        android:textSize="24sp"
-        android:textColor="@color/black"
-        android:layout_marginBottom="6dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Consulta y filtra los eventos registrados"
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_marginBottom="16dp" />
-
-    <com.prolificinteractive.materialcalendarview.MaterialCalendarView
-        android:id="@+id/calendarView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/rounded_card"
-        android:elevation="4dp" />
-
-    <Button
-        android:id="@+id/btnIrAFiltradoCliente"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Filtrar por cliente"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/btnRegistrarRP2"
-        android:layout_marginBottom="12dp" />
-
-    <Button
-        android:id="@+id/btnIrAFiltradoFecha"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Filtrar por fechas"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/btnRegistrarRP2"
-        android:layout_marginBottom="24dp" />
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <Button
-        android:id="@+id/btnRegresarPP"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Regresar"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/peruvian_wine" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:fitsSystemWindows="true" android:background="#F8F5F2">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/layoutCalendario" android:orientation="vertical" android:padding="20dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ETHEL  /  EVENTOS" android:textSize="11sp" android:textColor="#861E35" android:fontFamily="sans-serif-medium" android:letterSpacing="0.14" android:layout_marginBottom="9dp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Calendario" android:textSize="29sp" android:textColor="#252128" android:fontFamily="sans-serif-medium" android:layout_marginBottom="6dp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Consulta las fechas y organiza tus próximos eventos." android:textSize="14sp" android:textColor="#6A6165" android:fontFamily="sans-serif" android:layout_marginBottom="20dp" />
+<com.prolificinteractive.materialcalendarview.MaterialCalendarView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/calendarView" android:background="@drawable/ethel_ui_card" android:layout_marginBottom="16dp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="BUSCAR EVENTOS" android:textSize="12sp" android:textColor="#861E35" android:fontFamily="sans-serif-medium" android:letterSpacing="0.06" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" />
+<com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/btnIrAFiltradoCliente" android:text="Buscar por cliente" android:textColor="#FFFFFF" app:backgroundTint="#861E35" app:cornerRadius="14dp" android:minHeight="52dp" android:textAllCaps="false" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="6dp" />
+<com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/btnIrAFiltradoFecha" android:text="Filtrar por fechas" android:textColor="#FFFFFF" app:backgroundTint="#861E35" app:cornerRadius="14dp" android:minHeight="52dp" android:textAllCaps="false" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="6dp" />
+<com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/btnRegresarPP" android:text="Volver" android:textColor="#861E35" app:backgroundTint="#F1E5E8" app:cornerRadius="14dp" android:minHeight="52dp" android:textAllCaps="false" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="6dp" />
 </LinearLayout>
+</ScrollView>

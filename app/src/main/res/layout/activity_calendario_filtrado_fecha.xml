@@ -1,83 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:background="@android:color/white">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Filtrar por fechas"
-        android:textStyle="bold"
-        android:textSize="24sp"
-        android:textColor="@color/black"
-        android:layout_marginBottom="6dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Selecciona un rango para consultar eventos"
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_marginBottom="16dp" />
-
-    <EditText
-        android:id="@+id/editTextFechaInicio"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:hint="Fecha inicio"
-        android:focusable="false"
-        android:clickable="true"
-        android:background="@drawable/rounded_edittext"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="@color/dark_gray"
-        android:textSize="14sp"
-        android:layout_marginBottom="12dp" />
-
-    <EditText
-        android:id="@+id/editTextFechaFin"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:hint="Fecha fin"
-        android:focusable="false"
-        android:clickable="true"
-        android:background="@drawable/rounded_edittext"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="@color/dark_gray"
-        android:textSize="14sp"
-        android:layout_marginBottom="16dp" />
-
-    <Button
-        android:id="@+id/btnFiltrar"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Aplicar filtro"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/btnRegistrarRP2"
-        android:layout_marginBottom="16dp" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewEventosFecha"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp" />
-
-    <Button
-        android:id="@+id/btnRegresarEF2"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Regresar"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        android:fontFamily="@font/playfair_display_bold"
-        android:backgroundTint="@color/peruvian_wine"
-        android:layout_marginTop="12dp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp" android:fitsSystemWindows="true" android:background="#F8F5F2">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ETHEL  /  EVENTOS" android:textSize="11sp" android:textColor="#861E35" android:fontFamily="sans-serif-medium" android:letterSpacing="0.14" android:layout_marginBottom="9dp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filtrar por fechas" android:textSize="29sp" android:textColor="#252128" android:fontFamily="sans-serif-medium" android:layout_marginBottom="6dp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Selecciona un intervalo para consultar eventos." android:textSize="14sp" android:textColor="#6A6165" android:fontFamily="sans-serif" android:layout_marginBottom="20dp" />
+<EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/editTextFechaInicio" android:hint="Fecha de inicio" android:background="@drawable/ethel_ui_input" android:padding="14dp" android:layout_marginBottom="10dp" android:inputType="none" android:textColor="#252128" android:textColorHint="#6A6165" android:minHeight="52dp" android:singleLine="true" android:focusable="false" android:clickable="true" />
+<EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/editTextFechaFin" android:hint="Fecha de fin" android:background="@drawable/ethel_ui_input" android:padding="14dp" android:layout_marginBottom="10dp" android:inputType="none" android:textColor="#252128" android:textColorHint="#6A6165" android:minHeight="52dp" android:singleLine="true" android:focusable="false" android:clickable="true" />
+<com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/btnFiltrar" android:text="Aplicar filtro" android:textColor="#FFFFFF" app:backgroundTint="#861E35" app:cornerRadius="14dp" android:minHeight="52dp" android:textAllCaps="false" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="6dp" />
+<androidx.recyclerview.widget.RecyclerView android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/recyclerViewEventosFecha" android:layout_weight="1" android:background="#FFFFFF" android:padding="8dp" android:clipToPadding="false" />
+<com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/btnRegresarEF2" android:text="Volver" android:textColor="#861E35" app:backgroundTint="#F1E5E8" app:cornerRadius="14dp" android:minHeight="52dp" android:textAllCaps="false" android:textSize="15sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="6dp" />
 </LinearLayout>

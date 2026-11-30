@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function miembro() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/miembros_app/$(request.auth.uid))
+        && get(/databases/$(database)/documents/miembros_app/$(request.auth.uid)).data.activo == true
+        && get(/databases/$(database)/documents/miembros_app/$(request.auth.uid)).data.rol in ['admin', 'colaborador'];
+    }
+    function admin() {
+      return get(/databases/$(database)/documents/miembros_app/$(request.auth.uid)).data.rol == 'admin';
+    }
+    function permitido() {
+      return miembro() && (admin() || resource.data.uid == request.auth.uid);
+    }
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function valido(d) {
+      return d.keys().hasAll(['uid','nombreCliente','dni','celular','descripcion','fecha','hora','tipo','invitados','ubicacion','precio','serviciosResumen','creadoEn','actualizadoEn'])
+        && d.keys().hasOnly(['uid','nombreCliente','dni','celular','descripcion','fecha','hora','tipo','invitados','ubicacion','precio','serviciosResumen','creadoEn','actualizadoEn'])
+        && texto(d.uid,128) && texto(d.nombreCliente,150) && d.nombreCliente.size() > 0
+        && texto(d.dni,30) && texto(d.celular,30) && texto(d.descripcion,2000)
+        && texto(d.fecha,30) && d.fecha.size() > 0 && texto(d.hora,30) && d.hora.size() > 0
+        && texto(d.tipo,100) && d.tipo.size() > 0 && texto(d.ubicacion,300)
+        && d.invitados is int && d.invitados >= 0 && d.invitados <= 1000000
+        && d.precio is number && d.precio >= 0 && d.precio <= 100000000
+        && texto(d.serviciosResumen,4000)
+        && d.creadoEn is timestamp && d.actualizadoEn == request.time;
+    }
+    match /miembros_app/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /eventos_v2/{id} {
+      allow read, delete: if permitido();
+      allow create: if miembro() && valido(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.creadoEn == request.time;
+      allow update: if permitido() && valido(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombreCliente','dni','celular','descripcion','fecha','hora','tipo','invitados','ubicacion','actualizadoEn']);
+    }
+    function catalogoValido(d) {
+      return d.keys().hasAll(['uid','nombre','tipo','direccion','provincia','distrito','telefono','correo','servicioNombre','servicioTipo','costo','creadoEn','actualizadoEn'])
+        && d.keys().hasOnly(['uid','nombre','tipo','direccion','provincia','distrito','telefono','correo','servicioNombre','servicioTipo','costo','creadoEn','actualizadoEn'])
+        && texto(d.uid,128) && texto(d.nombre,150) && d.nombre.size() > 0
+        && texto(d.tipo,100) && d.tipo.size() > 0 && texto(d.direccion,300)
+        && texto(d.provincia,100) && texto(d.distrito,100) && texto(d.telefono,30) && texto(d.correo,150)
+        && texto(d.servicioNombre,150) && d.servicioNombre.size() > 0
+        && texto(d.servicioTipo,100) && d.servicioTipo.size() > 0
+        && d.costo is number && d.costo >= 0 && d.costo <= 100000000
+        && d.creadoEn is timestamp && d.actualizadoEn == request.time;
+    }
+    match /catalogo_v2/{id} {
+      allow read: if miembro();
+      allow create: if miembro() && catalogoValido(request.resource.data)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.creadoEn == request.time;
+      allow update: if miembro() && admin() && catalogoValido(request.resource.data)
+        && request.resource.data.uid == resource.data.uid && request.resource.data.creadoEn == resource.data.creadoEn;
+      allow delete: if miembro() && admin();
+    }
+    match /auditoria_v2/{id} {
+      allow read: if miembro() && admin();
+      allow create: if miembro()
+        && request.resource.data.keys().hasAll(['uid','accion','entidad','documento','fecha'])
+        && request.resource.data.keys().hasOnly(['uid','accion','entidad','documento','fecha'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.accion in ['crear','editar','eliminar']
+        && request.resource.data.entidad in ['eventos_v2','catalogo_v2']
+        && texto(request.resource.data.documento,150)
+        && request.resource.data.documento.size() > 0
+        && request.resource.data.fecha == request.time
+        && (request.resource.data.entidad != 'catalogo_v2' || request.resource.data.accion == 'crear' || admin());
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
