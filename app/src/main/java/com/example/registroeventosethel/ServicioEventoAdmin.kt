@@ -122,6 +122,7 @@ class ServicioEventoAdmin : AppCompatActivity() {
                 val fecha = intent.getStringExtra("fecha") ?: ""
                 val hora = intent.getStringExtra("hora") ?: ""
                 val tipoEvento = intent.getStringExtra("tipo") ?: ""
+                PruebaSyncEventos.enviar(this, tipoEvento, intent.getIntExtra("invitados", 0))
 
                 val detalle = "Evento registrado: $nombreCliente - $tipoEvento el $fecha a las $hora. Total: S/ %.2f".format(total)
                 dbHelper.registrarAuditoria(

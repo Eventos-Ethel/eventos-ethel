@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import com.example.registroeventosethel.firebase.FirestoreManager
 
 class ServicioEvento : AppCompatActivity() {
     private lateinit var dbHelper: SqliteHelper
@@ -119,16 +118,7 @@ class ServicioEvento : AppCompatActivity() {
                     precio = total
                 )
 
-                val firestoreManager = FirestoreManager(this)
-
-                // A) Subimos el evento
-                firestoreManager.syncEvento(nuevoEvento)
-
-                // B) Subimos la "lista de compras" (relación evento-servicios)
-                val listaIdsServicios = serviciosSeleccionados.map { it.id }
-                if (listaIdsServicios.isNotEmpty()) {
-                    firestoreManager.syncEventoServicios(idEvento, listaIdsServicios)
-                }
+                PruebaSyncEventos.enviar(this, nuevoEvento.tipo, nuevoEvento.invitados)
 
                 // 4. Auditoría
                 val detalle = "Evento registrado: ${nuevoEvento.nombreCliente} - Total: S/ %.2f".format(total)
@@ -140,7 +130,7 @@ class ServicioEvento : AppCompatActivity() {
                     detalle = detalle
                 )
 
-                Toast.makeText(this, "Evento registrado y sincronizado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Evento guardado localmente", Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, PantallaPrincipal::class.java))
                 finish()
             } else {
