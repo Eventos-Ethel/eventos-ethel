@@ -4,7 +4,6 @@
     <!-- Paleta peruana elegante -->
     <color name="peruvian_wine">#9E1F28</color>  <!-- Rojo vino peruano -->
     <color name="off_white">#F8F4F0</color>     <!-- Blanco roto elegante -->
->>>>>>> 2166c9ec5344b64a51ed10bd1d8f5174947e46c1
     <color name="white">#FFFFFF</color>
     <color name="dark_gray">#333333</color>
 
@@ -73,6 +72,4 @@
     <color name="btnGuardarESE">#3070BD</color>
     <color name="btnEliminarESE">#BF124F</color>
 
->>>>>>> e3f225e3d1a16e8000547b07367cc4d4e040eebf
->>>>>>> 2166c9ec5344b64a51ed10bd1d8f5174947e46c1
 </resources>
