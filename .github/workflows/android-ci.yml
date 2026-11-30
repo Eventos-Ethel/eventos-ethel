@@ -2,45 +2,93 @@ name: Android CI
 
 on:
   push:
-    branches: [ master ]
+    branches: [develop, master]
+    tags: ['beta-*']
   pull_request:
-    branches: [ master ]
+    branches: [master, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build APK
+    name: Test and build APK
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-
-    - name: Set up JDK 17
-      uses: actions/setup-java@v3
-      with:
-        java-version: 17
-        distribution: 'temurin'
-
-    - name: Grant execute permission for gradlew
-      run: chmod +x ./gradlew
-
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug
-
-    - name: List all generated files
-      run: find . -type f
-
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: app-debug
-        path: app/build/outputs/apk/debug/app-debug.apk
-
-    - name: Upload to Firebase App Distribution
-      uses: wzieba/Firebase-Distribution-Github-Action@v1
-      with:
-        appId: ${{ secrets.FIREBASE_APP_ID }}
-        serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        file: app/build/outputs/apk/debug/app-debug.apk
-        groups: testers
-        releaseNotes: "Subida automática desde GitHub Actions 🚀"
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+            sdkmanager "platforms;android-36"
+          fi
+      - name: Check merge markers
+        shell: bash
+        run: |
+          if git grep -n -E '^(<<<<<<< |>>>>>>> )' -- '*.kt' '*.xml' '*.kts' '*.properties' gradlew gradlew.bat; then
+            echo 'Unresolved merge markers found.'
+            exit 1
+          fi
+      - name: Run unit tests and build
+        run: bash ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: eventos-ethel-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Node.js for Firebase CLI
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/beta-')
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Firebase CLI
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/beta-')
+        run: npm install --global firebase-tools@15.37.0
+      - name: Distribute to private beta testers
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/beta-')
+        shell: bash
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$FIREBASE_APP_ID" || -z "$FIREBASE_SERVICE_ACCOUNT" ]]; then
+            echo 'Firebase secrets missing.'
+            exit 1
+          fi
+          app_id=$(jq -er '.client[] | select(.client_info.android_client_info.package_name == "com.jhonboop.eventosethel") | .client_info.mobilesdk_app_id' app/google-services.json)
+          if [[ "$app_id" != "$FIREBASE_APP_ID" ]]; then
+            echo 'Firebase app ID does not match the Android configuration.'
+            exit 1
+          fi
+          umask 077
+          credentials=$(mktemp "$RUNNER_TEMP/ethel-firebase.XXXXXX.json")
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
+          jq -e '.type == "service_account"' "$credentials" >/dev/null
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          unset FIREBASE_SERVICE_ACCOUNT
+          firebase appdistribution:distribute app/build/outputs/apk/debug/app-debug.apk \
+            --app "$FIREBASE_APP_ID" --project eventos-ethel-4db24 \
+            --groups testers-2026 --release-notes "Beta ${GITHUB_REF_NAME}" --non-interactive
