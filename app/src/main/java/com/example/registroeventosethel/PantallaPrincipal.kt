@@ -70,6 +70,7 @@ class PantallaPrincipal : AppCompatActivity() {
             builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
 
             builder.setPositiveButton("Sí") { dialog, _ ->
+                RecordatoriosNube.cancelar(this)
                 com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
                 // Borrar la sesión guardada
                 val prefs = getSharedPreferences("sesion", MODE_PRIVATE)
@@ -90,53 +91,13 @@ class PantallaPrincipal : AppCompatActivity() {
             dialog.show()
         }
 
-        // Crear canal de notificación
-        NotificacionUtils.crearCanal(this)
-
-        // Verificar eventos para notificar si hay alguno hoy o mañana
-        verificarEventosProximos()
-
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-        val intent = Intent(this, RevisorEventosReceiver::class.java)
-        val pendingIntent = android.app.PendingIntent.getBroadcast(
-            this, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val calendar = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, 8) // Hora deseada (8:00 AM)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-        }
-
-        alarmManager.setRepeating(
-            android.app.AlarmManager.RTC_WAKEUP,
-            calendar.timeInMillis,
-            android.app.AlarmManager.INTERVAL_DAY,
-            pendingIntent
-        )
-
     }
-
-    private fun verificarEventosProximos() {
-        val db = SqliteHelper(this)
-        val eventos = db.obtenerEventos()
-
-        val hoy = LocalDate.now()
-        val mañana = hoy.plusDays(1)
-        val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-
-        val eventosProximos = eventos.filter {
-            val fechaEvento = LocalDate.parse(it.fecha, formato)
-            fechaEvento == hoy || fechaEvento == mañana
-        }
-
-        if (eventosProximos.isNotEmpty()) {
-            val mensaje = "Tienes ${eventosProximos.size} evento(s) programado(s) para hoy o mañana"
-            NotificacionUtils.mostrarNotificacion(
-                context = this,
-                titulo = "Recordatorio de eventos",
-                mensaje = mensaje
-            )
-        }
+    override fun onResume() {
+        super.onResume()
+        RecordatoriosNube.revisar(this, false)
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1001 && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) RecordatoriosNube.revisar(this, false)
     }
 }

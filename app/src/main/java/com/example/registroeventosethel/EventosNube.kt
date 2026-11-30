@@ -54,7 +54,7 @@ object EventosNube {
             "actualizadoEn" to FieldValue.serverTimestamp())
         boton.isEnabled = false
         aviso(a, "Esperando confirmacion de Firestore...")
-        eventos.document().set(datos).addOnSuccessListener {
+        HistorialNube.crear(eventos.document(), datos).addOnSuccessListener {
             if (vigente(a) && auth.currentUser?.uid == uid) {
                 aviso(a, "Evento guardado en la nube")
                 exito()
@@ -100,7 +100,7 @@ object EventosNube {
                 AlertDialog.Builder(a).setTitle("Eliminar evento de la nube")
                     .setMessage("Se eliminara ${f.evento.nombreCliente} de Firestore. Continuar?")
                     .setNegativeButton("Cancelar", null).setPositiveButton("Eliminar") { _, _ ->
-                        eventos.document(f.id).delete().addOnSuccessListener {
+                        HistorialNube.eliminar(eventos.document(f.id)).addOnSuccessListener {
                             if (vigente(a) && auth.currentUser?.uid == uid) {
                                 aviso(a, "Evento eliminado de la nube")
                                 mostrarLista(a, admin)
@@ -121,7 +121,7 @@ object EventosNube {
         val uid = auth.currentUser?.uid ?: run { aviso(a, "Inicia sesion primero"); return }
         if (!valido(e)) { aviso(a, "Revisa los datos del evento"); return }
         boton.isEnabled = false
-        eventos.document(id).update(campos(e) + ("actualizadoEn" to FieldValue.serverTimestamp()))
+        HistorialNube.editar(eventos.document(id), campos(e) + ("actualizadoEn" to FieldValue.serverTimestamp()))
             .addOnSuccessListener {
                 if (vigente(a) && auth.currentUser?.uid == uid) { aviso(a, "Evento actualizado en la nube"); a.finish() }
             }.addOnFailureListener {

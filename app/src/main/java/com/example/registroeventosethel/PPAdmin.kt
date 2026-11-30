@@ -22,6 +22,9 @@ class PPAdmin : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_pp_admin)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+        }
 
         val imbRegProvPP = findViewById<ImageButton>(R.id.imbRegProvPP)
         val imbRegEventPP = findViewById<ImageButton>(R.id.imbRegEventPP)
@@ -57,6 +60,7 @@ class PPAdmin : AppCompatActivity() {
             startActivity(reportes)
         }
         btnCerrarSesion.setOnClickListener {
+                RecordatoriosNube.cancelar(this)
                 com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
             val i = Intent(this, TipoUsuario::class.java)
             i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -66,5 +70,13 @@ class PPAdmin : AppCompatActivity() {
 
 
 
+    }
+    override fun onResume() {
+        super.onResume()
+        RecordatoriosNube.revisar(this, true)
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1001 && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) RecordatoriosNube.revisar(this, true)
     }
 }

@@ -89,8 +89,8 @@ object CatalogoNube {
             data["actualizadoEn"] = FieldValue.serverTimestamp()
             guardar.isEnabled = false
             val tarea = if (doc == null) {
-                data["uid"] = uid; data["creadoEn"] = FieldValue.serverTimestamp(); col.document().set(data)
-            } else col.document(doc.id).update(data)
+                data["uid"] = uid; data["creadoEn"] = FieldValue.serverTimestamp(); HistorialNube.crear(col.document(), data)
+            } else HistorialNube.editar(col.document(doc.id), data)
             tarea.addOnSuccessListener { if (vivo(a,uid)) { aviso(a,"Proveedor y servicio guardados"); if (doc == null) a.finish() else lista(a) } }
                 .addOnFailureListener { if (vivo(a,uid)) { guardar.isEnabled = true; aviso(a,"No se pudo guardar. Revisa permisos y conexión") } }
         }
@@ -112,7 +112,7 @@ object CatalogoNube {
                     val dialogo = AlertDialog.Builder(a).setTitle(d.getString("nombre") ?: "Proveedor").setMessage(mensaje).setNegativeButton("Cerrar",null)
                     if (admin) dialogo.setPositiveButton("Editar") { _,_ -> formulario(a,uid,d) }.setNeutralButton("Eliminar") { _,_ ->
                         AlertDialog.Builder(a).setTitle("Eliminar proveedor y servicio").setMessage("Los eventos guardados conservan su presupuesto histórico.").setNegativeButton("Cancelar",null).setPositiveButton("Eliminar") { _,_ ->
-                            col.document(d.id).delete().addOnSuccessListener { if (vivo(a,uid)) CatalogoNube.lista(a) }.addOnFailureListener { aviso(a,"No se pudo eliminar") }
+                            HistorialNube.eliminar(col.document(d.id)).addOnSuccessListener { if (vivo(a,uid)) CatalogoNube.lista(a) }.addOnFailureListener { aviso(a,"No se pudo eliminar") }
                         }.show()
                     }
                     dialogo.show()
