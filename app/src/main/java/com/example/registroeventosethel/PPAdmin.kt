@@ -14,6 +14,13 @@ import com.google.android.material.card.MaterialCardView
 class PPAdmin : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser == null) {
+            val salida = Intent(this, TipoUsuario::class.java)
+            salida.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(salida)
+            finish()
+            return
+        }
         setContentView(R.layout.activity_pp_admin)
 
         val imbRegProvPP = findViewById<ImageButton>(R.id.imbRegProvPP)
@@ -50,6 +57,7 @@ class PPAdmin : AppCompatActivity() {
             startActivity(reportes)
         }
         btnCerrarSesion.setOnClickListener {
+                com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
             val i = Intent(this, TipoUsuario::class.java)
             i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(i)

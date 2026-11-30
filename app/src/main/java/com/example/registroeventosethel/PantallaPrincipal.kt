@@ -13,6 +13,13 @@ class PantallaPrincipal : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser == null) {
+            val salida = Intent(this, TipoUsuario::class.java)
+            salida.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(salida)
+            finish()
+            return
+        }
         setContentView(R.layout.activity_pantalla_prinicipal)
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -63,6 +70,7 @@ class PantallaPrincipal : AppCompatActivity() {
             builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
 
             builder.setPositiveButton("Sí") { dialog, _ ->
+                com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
                 // Borrar la sesión guardada
                 val prefs = getSharedPreferences("sesion", MODE_PRIVATE)
                 prefs.edit().clear().apply()

@@ -4,27 +4,18 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 
 class TipoUsuario : AppCompatActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FirebaseAuth.getInstance().signOut()
         setContentView(R.layout.activity_tipo_usuario)
-
-        // Referencias a las imágenes
-        val imageAdmin = findViewById<ImageView>(R.id.imageView3)
-        val imageColaborador = findViewById<ImageView>(R.id.imageView2)
-
-        imageAdmin.setOnClickListener {
-            val intent = Intent(this, MainActivity::class.java)
-            intent.putExtra("esAdmin", true) // colaborador
-            startActivity(intent)
+        findViewById<ImageView>(R.id.imageView2).setOnClickListener {
+            startActivity(Intent(this, ISAdmin::class.java))
         }
-
-        imageColaborador.setOnClickListener {
-            val intent = Intent(this, ISAdmin::class.java)
-            intent.putExtra("esAdmin", false) // administrador
-            startActivity(intent)
+        findViewById<ImageView>(R.id.imageView3).setOnClickListener {
+            startActivity(Intent(this, IniciarSesion::class.java))
         }
     }
 }
