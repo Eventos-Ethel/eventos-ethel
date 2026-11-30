@@ -14,9 +14,28 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class ListaEventos : AppCompatActivity() {
+    private var modoNube = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Lista de eventos")
+            .setItems(arrayOf("Eventos en la nube", "Eventos locales anteriores")) { _, opcion ->
+                modoNube = opcion == 0
+                if (modoNube) EventosNube.mostrarLista(this, false) else mostrarLocales()
+            }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (modoNube) EventosNube.mostrarLista(this, false)
+    }
+
+    private fun mostrarLocales() {
         setContentView(R.layout.activity_lista_eventos)
+        findViewById<TextView>(R.id.txvListaEventPP).text = "Eventos locales"
 
         val db = SqliteHelper(this)
         val eventos = db.obtenerEventos().toMutableList()

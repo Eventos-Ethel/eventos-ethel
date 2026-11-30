@@ -14,6 +14,7 @@ class EditarEvento : AppCompatActivity() {
 
         val evento = intent.getSerializableExtra("evento") as Evento
         val db = SqliteHelper(this)
+        val nubeId = intent.getStringExtra("nubeId")
 
         val txtNombre = findViewById<EditText>(R.id.txtNombreEE)
         val txtDni = findViewById<EditText>(R.id.editTextNumber)
@@ -39,11 +40,31 @@ class EditarEvento : AppCompatActivity() {
         txtUbicacion.setText(evento.ubicacion)
 
         btnRegresar.setOnClickListener {
+            if (nubeId != null) { finish(); return@setOnClickListener }
             val regresar = Intent(this, ListaEventos::class.java)
             startActivity(regresar)
         }
 
         btnGuardar.setOnClickListener {
+            if (nubeId != null) {
+                val invitados = txtInvitados.text.toString().toIntOrNull()
+                if (invitados == null || invitados < 0) {
+                    Toast.makeText(this, "Cantidad de invitados invalida", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                EventosNube.actualizar(this, nubeId, evento.copy(
+                    nombreCliente = txtNombre.text.toString(),
+                    dni = txtDni.text.toString(),
+                    celular = txtCelular.text.toString(),
+                    descripcion = txtDescripcion.text.toString(),
+                    fecha = txtFecha.text.toString(),
+                    hora = txtHora.text.toString(),
+                    tipo = txtTipo.text.toString(),
+                    invitados = invitados,
+                    ubicacion = txtUbicacion.text.toString()
+                ), btnGuardar)
+                return@setOnClickListener
+            }
             val actualizado = db.actualizarEvento(
                 evento.id,
                 txtNombre.text.toString(),

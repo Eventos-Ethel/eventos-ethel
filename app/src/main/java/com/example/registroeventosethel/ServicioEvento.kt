@@ -82,59 +82,14 @@ class ServicioEvento : AppCompatActivity() {
             val sumaServicios = serviciosSeleccionados.sumOf { it.costo }
             val total = precioUsuario + sumaServicios
 
-            // 1. Guardar en SQLite
-            val idEvento = dbHelper.registrarEvento(
-                intent.getStringExtra("nombre") ?: "",
-                intent.getStringExtra("dni") ?: "",
-                intent.getStringExtra("celular") ?: "",
-                intent.getStringExtra("descripcion") ?: "",
-                intent.getStringExtra("fecha") ?: "",
-                intent.getStringExtra("hora") ?: "",
-                intent.getStringExtra("tipo") ?: "",
-                intent.getIntExtra("invitados", 0),
-                intent.getStringExtra("ubicacion") ?: "",
-                total,
-                -1
-            )
-
-            if (idEvento != -1L) {
-                // 2. Guardar relaciones en SQLite
-                serviciosSeleccionados.forEach { servicio ->
-                    dbHelper.insertarEventoServicio(idEvento, servicio.id)
+            EventosNube.registrar(this, intent, serviciosSeleccionados, total, btnRegistrarSE) {
+                val siguiente = Intent(this, PantallaPrincipal::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra("usuario", com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "")
+                    putExtra("rol", "Colaborador")
                 }
-
-                // 3. SINCRONIZAR CON FIREBASE (La Nube)
-                val nuevoEvento = Evento(
-                    id = idEvento, // ¡Importante! Usamos el mismo ID local
-                    nombreCliente = intent.getStringExtra("nombre") ?: "",
-                    dni = intent.getStringExtra("dni") ?: "",
-                    celular = intent.getStringExtra("celular") ?: "",
-                    descripcion = intent.getStringExtra("descripcion") ?: "",
-                    fecha = intent.getStringExtra("fecha") ?: "",
-                    hora = intent.getStringExtra("hora") ?: "",
-                    tipo = intent.getStringExtra("tipo") ?: "",
-                    invitados = intent.getIntExtra("invitados", 0),
-                    ubicacion = intent.getStringExtra("ubicacion") ?: "",
-                    precio = total
-                )
-
-                PruebaSyncEventos.enviar(this, nuevoEvento.tipo, nuevoEvento.invitados)
-
-                // 4. Auditoría
-                val detalle = "Evento registrado: ${nuevoEvento.nombreCliente} - Total: S/ %.2f".format(total)
-                dbHelper.registrarAuditoria(
-                    usuario = usuario,
-                    rol = rol,
-                    accion = "Registro",
-                    entidad = "Evento",
-                    detalle = detalle
-                )
-
-                Toast.makeText(this, "Evento guardado localmente", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, PantallaPrincipal::class.java))
+                startActivity(siguiente)
                 finish()
-            } else {
-                Toast.makeText(this, "Error al registrar evento", Toast.LENGTH_SHORT).show()
             }
         }
     }

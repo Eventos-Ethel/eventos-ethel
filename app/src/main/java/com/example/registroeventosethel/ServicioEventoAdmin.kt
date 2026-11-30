@@ -99,45 +99,14 @@ class ServicioEventoAdmin : AppCompatActivity() {
             val sumaServicios = serviciosSeleccionados.sumOf { it.costo }
             val total = precioUsuario + sumaServicios
 
-            val idEvento = dbHelper.registrarEvento(
-                intent.getStringExtra("nombre") ?: "",
-                intent.getStringExtra("dni") ?: "",
-                intent.getStringExtra("celular") ?: "",
-                intent.getStringExtra("descripcion") ?: "",
-                intent.getStringExtra("fecha") ?: "",
-                intent.getStringExtra("hora") ?: "",
-                intent.getStringExtra("tipo") ?: "",
-                intent.getIntExtra("invitados", 0),
-                intent.getStringExtra("ubicacion") ?: "",
-                total,
-                -1
-            )
-
-            if (idEvento != -1L) {
-                serviciosSeleccionados.forEach { servicio ->
-                    dbHelper.insertarEventoServicio(idEvento, servicio.id)
+            EventosNube.registrar(this, intent, serviciosSeleccionados, total, btnRegistrarSE) {
+                val siguiente = Intent(this, PPAdmin::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra("usuario", com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "")
+                    putExtra("rol", "Administrador")
                 }
-
-                val nombreCliente = intent.getStringExtra("nombre") ?: ""
-                val fecha = intent.getStringExtra("fecha") ?: ""
-                val hora = intent.getStringExtra("hora") ?: ""
-                val tipoEvento = intent.getStringExtra("tipo") ?: ""
-                PruebaSyncEventos.enviar(this, tipoEvento, intent.getIntExtra("invitados", 0))
-
-                val detalle = "Evento registrado: $nombreCliente - $tipoEvento el $fecha a las $hora. Total: S/ %.2f".format(total)
-                dbHelper.registrarAuditoria(
-                    usuario = usuario,
-                    rol = rol,
-                    accion = "Registro",
-                    entidad = "Evento",
-                    detalle = detalle
-                )
-
-                Toast.makeText(this, "Evento registrado con éxito", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, PPAdmin::class.java))
+                startActivity(siguiente)
                 finish()
-            } else {
-                Toast.makeText(this, "Error al registrar evento", Toast.LENGTH_SHORT).show()
             }
         }
     }
